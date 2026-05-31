@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penerjemah Bahasa Isyarat SIBI</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap");
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #080c14;
+        color: #e2e8f0;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 16px 40px;
+      }
+
+      /* ── Header ── */
+      header {
+        text-align: center;
+        margin-bottom: 28px;
+        max-width: 700px;
+      }
+      header h1 {
+        font-size: 2em;
+        font-weight: 900;
+        background: linear-gradient(90deg, #f97316, #fb923c, #fbbf24);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+        margin-bottom: 10px;
+      }
+      .tagline {
+        color: #94a3b8;
+        font-size: 0.9em;
+        line-height: 1.6;
+      }
+      .tagline strong {
+        color: #f97316;
+      }
+      .badges {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .badge-pill {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 0.75em;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .badge-pill.accent {
+        border-color: #f97316;
+        color: #f97316;
+      }
+
+      /* ── Tab ── */
+      .tabs {
+        display: flex;
+        gap: 6px;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        padding: 5px;
+        margin-bottom: 22px;
+      }
+      .tab-btn {
+        padding: 9px 24px;
+        border: none;
+        border-radius: 9px;
+        font-size: 0.88em;
+        font-weight: 700;
+        cursor: pointer;
+        background: transparent;
+        color: #475569;
+        transition: all 0.2s;
+        width: auto;
+        box-shadow: none;
+      }
+      .tab-btn:hover {
+        color: #e2e8f0;
+        background: transparent;
+        transform: none;
+      }
+      .tab-btn.active {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: #fff;
+        box-shadow: 0 2px 12px rgba(249, 115, 22, 0.3);
+      }
+
+      /* ── Layout ── */
+      .tab-content {
+        display: none;
+        width: 100%;
+        max-width: 1080px;
+      }
+      .tab-content.active {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+
+      /* ── Kamera ── */
+      .cam-panel {
+        flex: 3;
+        min-width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .video-wrap {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0f172a;
+        border: 2px solid #1e293b;
+        box-shadow: 0 0 40px rgba(249, 115, 22, 0.08);
+        transition: border-color 0.3s;
+      }
+      .video-wrap.active {
+        border-color: #f97316;
+        box-shadow: 0 0 40px rgba(249, 115, 22, 0.2);
+      }
+
+      video {
+        display: none;
+      }
+      #display-canvas {
+        width: 100%;
+        display: block;
+        border-radius: 14px;
+        min-height: 240px;
+        background: #0f172a;
+      }
+
+      .cam-placeholder {
+        width: 100%;
+        min-height: 340px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #334155;
+      }
+      .cam-placeholder svg {
+        width: 64px;
+        height: 64px;
+        opacity: 0.4;
+      }
+      .cam-placeholder p {
+        font-size: 0.9em;
+      }
+
+      .overlay-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.75em;
+        font-weight: 700;
+        background: #ef4444;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.3s;
+      }
+      .overlay-badge .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .overlay-badge.active {
+        background: #16a34a;
+      }
+      .overlay-badge.active .dot {
+        animation: pulse 1.2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.4;
+          transform: scale(0.7);
+        }
+      }
+
+      .fps-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75em;
+        font-weight: 600;
+        background: rgba(15, 23, 42, 0.85);
+        color: #94a3b8;
+        border: 1px solid #1e293b;
+        backdrop-filter: blur(4px);
+      }
+
+      .detect-overlay {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid #f97316;
+        border-radius: 12px;
+        padding: 6px 20px;
+        font-size: 1.1em;
+        font-weight: 800;
+        color: #f97316;
+        backdrop-filter: blur(6px);
+        display: none;
+        white-space: nowrap;
+      }
+      .detect-overlay.show {
+        display: block;
+      }
+
+      /* ── Tombol ── */
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1em;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: #fff;
+        box-shadow: 0 4px 20px rgba(249, 115, 22, 0.3);
+      }
+      .btn:hover {
+        background: linear-gradient(135deg, #fb923c, #f97316);
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+      .btn.stop {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+      }
+      .btn.stop:hover {
+        background: linear-gradient(135deg, #f87171, #ef4444);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* ── Panel Hasil ── */
+      .result-panel {
+        flex: 2;
+        min-width: 270px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        padding: 20px;
+      }
+
+      .card-title {
+        font-size: 0.72em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #475569;
+        margin-bottom: 10px;
+      }
+
+      .big-letter-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+      }
+      .big-letter {
+        font-size: 8em;
+        font-weight: 900;
+        color: #1e293b;
+        line-height: 1;
+        transition:
+          color 0.2s,
+          text-shadow 0.2s,
+          transform 0.15s;
+      }
+      .big-letter.pop {
+        transform: scale(1.15);
+      }
+
+      .conf-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-size: 0.82em;
+        color: #64748b;
+      }
+      .conf-row span:last-child {
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+
+      .conf-track {
+        background: #1e293b;
+        border-radius: 999px;
+        height: 10px;
+        overflow: hidden;
+      }
+      .conf-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: #1e293b;
+        transition:
+          width 0.2s ease,
+          background 0.2s;
+      }
+
+      .top3-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .top3-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #1e293b;
+        border-radius: 10px;
+        padding: 8px 12px;
+      }
+      .top3-row.first {
+        background: rgba(249, 115, 22, 0.15);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+      }
+      .top3-rank {
+        font-size: 0.7em;
+        color: #475569;
+        width: 16px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .top3-lbl {
+        font-weight: 800;
+        font-size: 1.1em;
+        color: #f97316;
+        min-width: 28px;
+      }
+      .top3-bar-wrap {
+        flex: 1;
+        background: #0f172a;
+        border-radius: 999px;
+        height: 6px;
+        overflow: hidden;
+      }
+      .top3-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: #f97316;
+        transition: width 0.2s;
+      }
+      .top3-pct {
+        font-size: 0.8em;
+        color: #94a3b8;
+        min-width: 42px;
+        text-align: right;
+        font-weight: 600;
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8em;
+        color: #475569;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #1e293b;
+        flex-shrink: 0;
+      }
+      .status-dot.ok {
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+      }
+      .status-dot.bad {
+        background: #ef4444;
+      }
+
+      /* ── Upload Panel ── */
+      .upload-panel {
+        flex: 3;
+        min-width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .drop-zone {
+        border: 2px dashed #1e293b;
+        border-radius: 16px;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+        background: #0f172a;
+        position: relative;
+        overflow: hidden;
+      }
+      .drop-zone:hover {
+        border-color: #f97316;
+        background: rgba(249, 115, 22, 0.03);
+      }
+      .drop-zone.has-image {
+        border-color: #f97316;
+      }
+      .drop-zone svg {
+        opacity: 0.3;
+        width: 52px;
+        height: 52px;
+      }
+      .drop-zone p {
+        color: #475569;
+        font-size: 0.88em;
+        text-align: center;
+      }
+      .drop-zone p span {
+        color: #f97316;
+        font-weight: 600;
+      }
+      .drop-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+      }
+      #preview-img {
+        max-width: 100%;
+        max-height: 320px;
+        border-radius: 12px;
+        display: none;
+        object-fit: contain;
+      }
+
+      /* Hasil upload */
+      #upload-result {
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+      }
+      #upload-annotated {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid #1e293b;
+      }
+
+      footer {
+        margin-top: 32px;
+        color: #1e293b;
+        font-size: 0.8em;
+        text-align: center;
+      }
+      /* ── Panduan SIBI ── */
+      .guide-section {
+        width: 100%;
+        max-width: 1080px;
+        margin-top: 40px;
+      }
+      .guide-header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .guide-header h2 {
+        font-size: 1.3em;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin-bottom: 6px;
+      }
+      .guide-header p {
+        color: #64748b;
+        font-size: 0.88em;
+      }
+      .guide-card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .guide-card img {
+        width: 100%;
+        max-width: 680px;
+        border-radius: 12px;
+        border: 1px solid #1e293b;
+      }
+      .guide-tips {
+        width: 100%;
+        max-width: 680px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .tip-item {
+        background: #1e293b;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.82em;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+      .tip-item .tip-icon {
+        font-size: 1.3em;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .tip-item strong {
+        color: #e2e8f0;
+        display: block;
+        margin-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🤟 Penerjemah Bahasa Isyarat SIBI</h1>
+      <p class="tagline">
+        Deteksi huruf abjad bahasa isyarat Indonesia (SIBI) secara
+        <strong>real-time</strong> melalui kamera,<br />
+        cukup tunjukkan tangan kamu dan biarkan AI mengenalinya secara otomatis.
+      </p>
+      <div class="badges">
+        <span class="badge-pill accent">✓ Akurasi 96.35%</span>
+        <span class="badge-pill accent">✓ 24 Huruf Abjad</span>
+        <span class="badge-pill accent">✓ Deteksi Real-Time</span>
+        <span class="badge-pill accent">✓ MediaPipe + ANN</span>
+      </div>
+    </header>
+
+    <!-- Tab -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('webcam')">
+        📷 Kamera Real-Time
+      </button>
+      <button class="tab-btn" onclick="switchTab('upload')">
+        🖼️ Upload Foto
+      </button>
+    </div>
+
+    <!-- ══════════ TAB WEBCAM ══════════ -->
+    <div class="tab-content active" id="tab-webcam">
+      <div class="cam-panel">
+        <div class="video-wrap" id="video-wrap">
+          <div class="cam-placeholder" id="placeholder">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path
+                d="M15 10l4.553-2.277A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.897L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"
+              />
+            </svg>
+            <p>Klik tombol di bawah untuk mengaktifkan kamera</p>
+          </div>
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="display-canvas" style="display: none"></canvas>
+          <div class="overlay-badge" id="badge">
+            <div class="dot"></div>
+            <span id="badge-text">Kamera mati</span>
+          </div>
+          <div class="fps-badge" id="fps">FPS: -</div>
+          <div class="detect-overlay" id="detect-overlay"></div>
+        </div>
+        <canvas id="capture-canvas" style="display: none"></canvas>
+        <button class="btn" id="cam-btn" onclick="toggleCam()">
+          📷 Aktifkan Kamera
+        </button>
+      </div>
+
+      <div class="result-panel">
+        <div class="card">
+          <div class="card-title">Huruf Terdeteksi</div>
+          <div class="big-letter-wrap">
+            <div class="big-letter" id="letter">?</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Keyakinan</div>
+          <div class="conf-row">
+            <span>Tingkat keyakinan</span><span id="pct">0%</span>
+          </div>
+          <div class="conf-track">
+            <div class="conf-fill" id="conf-fill"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">3 Prediksi Teratas</div>
+          <div class="top3-list" id="top3">
+            <div class="status-row">
+              <div class="status-dot bad"></div>
+              <span>Menunggu deteksi tangan...</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Status</div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div class="status-row">
+              <div class="status-dot bad" id="dot-cam"></div>
+              <span id="status-cam">Kamera: nonaktif</span>
+            </div>
+            <div class="status-row">
+              <div class="status-dot bad" id="dot-hand"></div>
+              <span id="status-hand">Tangan: tidak terdeteksi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB UPLOAD ══════════ -->
+    <div class="tab-content" id="tab-upload">
+      <div class="upload-panel">
+        <div class="drop-zone" id="drop-zone">
+          <input
+            type="file"
+            id="file-input"
+            accept="image/*"
+            onchange="onFileSelect(event)"
+          />
+          <img id="preview-img" alt="preview" />
+          <div id="drop-hint">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d="M4 16l4-4 4 4 4-6 4 6M4 20h16M4 4h16v12H4z" />
+            </svg>
+            <p>Seret foto ke sini, atau <span>klik untuk memilih</span></p>
+            <p style="font-size: 0.78em; color: #334155; margin-top: 4px">
+              Format: JPG, PNG, WEBP
+            </p>
+          </div>
+        </div>
+        <button class="btn" id="upload-btn" onclick="doUpload()" disabled>
+          🔍 Analisis Foto
+        </button>
+      </div>
+
+      <div class="result-panel">
+        <div class="card">
+          <div class="card-title">Hasil Analisis Foto</div>
+          <div id="upload-idle" class="status-row" style="padding: 10px 0">
+            <div class="status-dot bad"></div>
+            <span>Upload foto terlebih dahulu</span>
+          </div>
+          <div
+            id="upload-result"
+            style="display: none; flex-direction: column; gap: 14px"
+          >
+            <img id="upload-annotated" alt="annotated" />
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div
+                style="font-size: 5em; font-weight: 900; line-height: 1"
+                id="up-letter"
+              >
+                ?
+              </div>
+              <div style="flex: 1">
+                <div
+                  style="font-size: 0.78em; color: #475569; margin-bottom: 6px"
+                >
+                  Keyakinan
+                </div>
+                <div class="conf-track">
+                  <div class="conf-fill" id="up-conf-fill"></div>
+                </div>
+                <div
+                  style="font-size: 0.82em; color: #94a3b8; margin-top: 4px"
+                  id="up-pct"
+                >
+                  0%
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card-title" style="margin-bottom: 8px">
+                3 Prediksi Teratas
+              </div>
+              <div class="top3-list" id="up-top3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-header">
+        <h2>📖 Panduan Abjad Bahasa Isyarat SIBI</h2>
+        <p>
+          Tidak hafal isyaratnya? Gunakan panduan di bawah sebagai referensi
+          sebelum mencoba.
+        </p>
+      </div>
+      <div class="guide-card">
+        <img src="panduan_sibi.png" alt="Panduan Abjad SIBI A-Z" />
+        <div class="guide-tips">
+  <div class="tip-item">
+    <span class="tip-icon">💡</span>
+    <div><strong>Posisi Tangan</strong>Hadapkan telapak tangan ke kamera, pastikan seluruh jari terlihat jelas.</div>
+  </div>
+  <div class="tip-item">
+    <span class="tip-icon">☀️</span>
+    <div><strong>Pencahayaan</strong>Gunakan ruangan yang cukup terang agar kamera dapat mendeteksi tangan dengan baik.</div>
+  </div>
+  <div class="tip-item">
+    <span class="tip-icon">🎯</span>
+    <div><strong>Jarak Ideal</strong>Posisikan tangan sekitar 30–60 cm dari kamera, tidak terlalu jauh atau terlalu dekat.</div>
+  </div>
+  <div class="tip-item">
+    <span class="tip-icon">🖼️</span>
+    <div><strong>Latar Belakang</strong>Latar polos (putih atau gelap) membantu deteksi lebih akurat dibanding latar ramai.</div>
+  </div>
+  <div class="tip-item">
+    <span class="tip-icon">✋</span>
+    <div><strong>Satu Tangan</strong>Gunakan satu tangan saja saat melakukan isyarat agar deteksi lebih fokus dan akurat.</div>
+  </div>
+  <div class="tip-item">
+    <span class="tip-icon">⏱️</span>
+    <div><strong>Tahan Sebentar</strong>Tahan posisi tangan 1–2 detik agar model punya waktu cukup untuk mengenali isyarat.</div>
+  </div>
+</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Dibuat Oleh Team 10 Mata Kuliah Komputer Vision 2025/2026</footer>
+
+    <script>
+      // ══════════ TAB ══════════
+      function switchTab(name) {
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((el) => el.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((el) => el.classList.remove("active"));
+        document.getElementById("tab-" + name).classList.add("active");
+        event.target.classList.add("active");
+        if (name !== "webcam") stopCam();
+      }
+
+      // ══════════ WEBCAM ══════════
+      let stream = null,
+        running = false,
+        busy = false;
+      let t0 = Date.now(),
+        animId = null,
+        lastLabel = "";
+
+      const vid = document.getElementById("vid");
+      const dispCanvas = document.getElementById("display-canvas");
+      const capCanvas = document.getElementById("capture-canvas");
+      const dispCtx = dispCanvas.getContext("2d");
+      const capCtx = capCanvas.getContext("2d");
+
+      async function toggleCam() {
+        if (running) stopCam();
+        else await startCam();
+      }
+
+      async function startCam() {
+        setBadge("⏳ Meminta izin...", false);
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 640, height: 480, facingMode: "user" },
+          });
+          vid.srcObject = stream;
+          await vid.play();
+          document.getElementById("placeholder").style.display = "none";
+          dispCanvas.style.display = "block";
+          document.getElementById("video-wrap").classList.add("active");
+          running = true;
+          setBadge("Kamera aktif", true);
+          setStatus("cam", true, "Kamera: aktif");
+          const btn = document.getElementById("cam-btn");
+          btn.textContent = "⏹ Stop Kamera";
+          btn.classList.add("stop");
+          loop();
+        } catch (e) {
+          setBadge("❌ " + e.message, false);
+        }
+      }
+
+      function stopCam() {
+        running = false;
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+        vid.srcObject = null;
+        dispCanvas.style.display = "none";
+        document.getElementById("placeholder").style.display = "flex";
+        document.getElementById("video-wrap").classList.remove("active");
+        document.getElementById("detect-overlay").classList.remove("show");
+        setBadge("Kamera mati", false);
+        setStatus("cam", false, "Kamera: nonaktif");
+        setStatus("hand", false, "Tangan: tidak terdeteksi");
+        const btn = document.getElementById("cam-btn");
+        btn.textContent = "📷 Aktifkan Kamera";
+        btn.classList.remove("stop");
+        document.getElementById("fps").textContent = "FPS: -";
+      }
+
+      function loop() {
+        if (!running) return;
+        animId = requestAnimationFrame(loop);
+        if (vid.videoWidth) {
+          dispCanvas.width = vid.videoWidth;
+          dispCanvas.height = vid.videoHeight;
+          dispCtx.save();
+          dispCtx.scale(-1, 1);
+          dispCtx.drawImage(vid, -dispCanvas.width, 0);
+          dispCtx.restore();
+        }
+        if (!busy) sendFrame();
+      }
+
+      async function sendFrame() {
+        busy = true;
+        if (!vid.videoWidth || vid.readyState < 2) {
+          busy = false;
+          return;
+        }
+        capCanvas.width = vid.videoWidth;
+        capCanvas.height = vid.videoHeight;
+        capCtx.drawImage(vid, 0, 0);
+        const b64 = capCanvas.toDataURL("image/jpeg", 0.7);
+        try {
+          const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: b64 }),
+          });
+          renderWebcam(await res.json());
+        } catch (_) {}
+        busy = false;
+      }
+
+      function renderWebcam(o) {
+        if (o.frame) {
+          const img = new window.Image();
+          img.onload = () => {
+            dispCanvas.width = img.width;
+            dispCanvas.height = img.height;
+            dispCtx.save();
+            dispCtx.scale(-1, 1);
+            dispCtx.drawImage(img, -img.width, 0);
+            dispCtx.restore();
+          };
+          img.src = o.frame;
+        }
+        const hasHand = o.label && o.label !== "?" && o.label !== "Err";
+        const col =
+          o.conf >= 80 ? "#22c55e" : o.conf >= 50 ? "#f97316" : "#ef4444";
+        const grad =
+          o.conf >= 80
+            ? "linear-gradient(90deg,#22c55e,#4ade80)"
+            : o.conf >= 50
+              ? "linear-gradient(90deg,#f97316,#fbbf24)"
+              : "linear-gradient(90deg,#ef4444,#f87171)";
+
+        const letterEl = document.getElementById("letter");
+        const newLabel = hasHand ? o.label : "?";
+        if (newLabel !== lastLabel) {
+          letterEl.classList.remove("pop");
+          void letterEl.offsetWidth;
+          letterEl.classList.add("pop");
+          setTimeout(() => letterEl.classList.remove("pop"), 150);
+          lastLabel = newLabel;
+        }
+        letterEl.textContent = newLabel;
+        letterEl.style.color = hasHand ? col : "#1e293b";
+        letterEl.style.textShadow = hasHand ? `0 0 40px ${col}66` : "none";
+
+        document.getElementById("pct").textContent = hasHand
+          ? o.conf + "%"
+          : "0%";
+        document.getElementById("conf-fill").style.width = hasHand
+          ? o.conf + "%"
+          : "0%";
+        document.getElementById("conf-fill").style.background = hasHand
+          ? grad
+          : "#1e293b";
+
+        const top3El = document.getElementById("top3");
+        if (!o.top3 || !o.top3.length) {
+          top3El.innerHTML = `<div class="status-row"><div class="status-dot bad"></div><span>Tangan tidak terdeteksi</span></div>`;
+        } else {
+          top3El.innerHTML = o.top3
+            .map(
+              (t, i) => `
+      <div class="top3-row ${i === 0 ? "first" : ""}">
+        <span class="top3-rank">${i + 1}</span>
+        <span class="top3-lbl">${t.label}</span>
+        <div class="top3-bar-wrap"><div class="top3-bar-fill" style="width:${t.conf}%;background:${i === 0 ? col : "#334155"}"></div></div>
+        <span class="top3-pct">${t.conf}%</span>
+      </div>`,
+            )
+            .join("");
+        }
+
+        setStatus(
+          "hand",
+          hasHand,
+          hasHand
+            ? `Tangan: terdeteksi (${o.label})`
+            : "Tangan: tidak terdeteksi",
+        );
+        const ov = document.getElementById("detect-overlay");
+        if (hasHand) {
+          ov.textContent = o.label + "  " + o.conf + "%";
+          ov.style.color = col;
+          ov.style.borderColor = col;
+          ov.classList.add("show");
+        } else ov.classList.remove("show");
+
+        const now = Date.now();
+        document.getElementById("fps").textContent =
+          "FPS: " + Math.round(1000 / (now - t0));
+        t0 = now;
+      }
+
+      function setBadge(text, active) {
+        const b = document.getElementById("badge");
+        document.getElementById("badge-text").textContent = text;
+        active ? b.classList.add("active") : b.classList.remove("active");
+      }
+      function setStatus(key, ok, text) {
+        document.getElementById("dot-" + key).className =
+          "status-dot " + (ok ? "ok" : "bad");
+        document.getElementById("status-" + key).textContent = text;
+      }
+
+      // ══════════ UPLOAD ══════════
+      let uploadFile = null;
+
+      function onFileSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        uploadFile = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.getElementById("preview-img");
+          img.src = ev.target.result;
+          img.style.display = "block";
+          document.getElementById("drop-hint").style.display = "none";
+          document.getElementById("drop-zone").classList.add("has-image");
+          document.getElementById("upload-btn").disabled = false;
+          // Reset hasil
+          document.getElementById("upload-result").style.display = "none";
+          document.getElementById("upload-idle").style.display = "flex";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function doUpload() {
+        if (!uploadFile) return;
+        const btn = document.getElementById("upload-btn");
+        btn.disabled = true;
+        btn.textContent = "⏳ Menganalisis...";
+
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const res = await fetch("/predict-upload", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: ev.target.result }),
+            });
+            const o = await res.json();
+            renderUpload(o);
+          } catch (e) {
+            alert("Gagal menganalisis: " + e.message);
+          }
+          btn.disabled = false;
+          btn.textContent = "🔍 Analisis Foto";
+        };
+        reader.readAsDataURL(uploadFile);
+      }
+
+      function renderUpload(o) {
+        const hasHand = o.label && o.label !== "?" && o.label !== "Err";
+        const col =
+          o.conf >= 80 ? "#22c55e" : o.conf >= 50 ? "#f97316" : "#ef4444";
+        const grad =
+          o.conf >= 80
+            ? "linear-gradient(90deg,#22c55e,#4ade80)"
+            : o.conf >= 50
+              ? "linear-gradient(90deg,#f97316,#fbbf24)"
+              : "linear-gradient(90deg,#ef4444,#f87171)";
+
+        document.getElementById("upload-idle").style.display = "none";
+        const resultEl = document.getElementById("upload-result");
+        resultEl.style.display = "flex";
+
+        if (o.frame) {
+          const ann = document.getElementById("upload-annotated");
+          ann.src = o.frame;
+          ann.style.display = "block";
+        }
+
+        const upLetter = document.getElementById("up-letter");
+        upLetter.textContent = hasHand ? o.label : "?";
+        upLetter.style.color = hasHand ? col : "#1e293b";
+
+        document.getElementById("up-pct").textContent = hasHand
+          ? o.conf + "%"
+          : "0%";
+        document.getElementById("up-conf-fill").style.width = hasHand
+          ? o.conf + "%"
+          : "0%";
+        document.getElementById("up-conf-fill").style.background = hasHand
+          ? grad
+          : "#1e293b";
+
+        const top3El = document.getElementById("up-top3");
+        if (!o.top3 || !o.top3.length) {
+          top3El.innerHTML = `<div class="status-row"><div class="status-dot bad"></div><span>Tangan tidak terdeteksi pada foto ini</span></div>`;
+        } else {
+          top3El.innerHTML = o.top3
+            .map(
+              (t, i) => `
+      <div class="top3-row ${i === 0 ? "first" : ""}">
+        <span class="top3-rank">${i + 1}</span>
+        <span class="top3-lbl">${t.label}</span>
+        <div class="top3-bar-wrap"><div class="top3-bar-fill" style="width:${t.conf}%;background:${i === 0 ? col : "#334155"}"></div></div>
+        <span class="top3-pct">${t.conf}%</span>
+      </div>`,
+            )
+            .join("");
+        }
+      }
+    </script>
+  </body>
+</html>
